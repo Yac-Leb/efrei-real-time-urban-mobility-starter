@@ -1,14 +1,19 @@
 [run]
 relative_files = True
-source =
-    starter
-    data_pipeline
-    database
-    backend
+source = .
 omit =
-    */starter/main.py
-    */data_pipeline/explore.py
+    starter/main.py
+    data_pipeline/explore.py
+    tests/*
+    frontend/*
+    .venv/*
+    ci/*
 
 [report]
+include =
+    backend/*
+    data_pipeline/*
+    database/*
+    starter/*
 show_missing = True
 fail_under = 80
