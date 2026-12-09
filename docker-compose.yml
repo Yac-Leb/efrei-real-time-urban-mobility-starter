@@ -97,8 +97,67 @@ services:
       cassandra1:
         condition: service_healthy
 
+  backend:
+    image: urban-mobility:1.0
+    container_name: mobility-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      CASSANDRA_HOST: cassandra1,cassandra2,cassandra3
+      CASSANDRA_PORT: "9042"
+      CASSANDRA_LOCAL_MODE: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cassandra1:
+        condition: service_healthy
+
+  frontend:
+    image: urban-mobility:1.0
+    container_name: mobility-frontend
+    restart: unless-stopped
+    environment:
+      API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    command: python -m streamlit run frontend/app.py --server.address=0.0.0.0 --server.port=8501
+    depends_on:
+      - backend
+
+  etl:
+    image: urban-mobility:1.0
+    container_name: mobility-etl
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      CASSANDRA_HOST: cassandra1,cassandra2,cassandra3
+      CASSANDRA_PORT: "9042"
+      CASSANDRA_LOCAL_MODE: "false"
+      ETL_INTERVAL_SECONDS: "300"
+    command: python -m data_pipeline.scheduler
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cassandra1:
+        condition: service_healthy
+      cassandra2:
+        condition: service_started
+      cassandra3:
+        condition: service_started
+
 volumes:
   postgres_data:
   cassandra1_data:
   cassandra2_data:
   cassandra3_data:
+
+

@@ -1,0 +1,14 @@
+[run]
+relative_files = True
+source =
+    starter
+    data_pipeline
+    database
+    backend
+omit =
+    */starter/main.py
+    */data_pipeline/explore.py
+
+[report]
+show_missing = True
+fail_under = 80
